@@ -1,26 +1,27 @@
 # inspect-audit
 
-`inspect-audit` reads an Inspect AI .eval log without modifying it and reports FAIL when a grader's parse failure was scored as data.
+**Did the grader return a usable score?** Check the evidence inside an Inspect AI log. A missing grade can change the denominator even when a summary looks plausible.
 
-[![CI](https://github.com/repowazdogz-droid/inspect-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/repowazdogz-droid/inspect-audit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/repowazdogz-droid/inspect-audit)](https://github.com/repowazdogz-droid/inspect-audit/releases/latest)
+[Reproduce the example](REPRODUCE.md) · [Checks and limits](docs/assurance-boundary.md) · [Mutation tests](tests/test_mutation.py)
 
-## Try it
+## Two stored logs
 
-Two example logs ship in `examples/`. With [pipx](https://pipx.pypa.io):
+| Example | Expected result | Read it as |
+| --- | --- | --- |
+| `examples/clean.eval` | PASS · exit 0 | No implemented check raised a finding |
+| `examples/broken.eval` | FAIL · exit 2 | Two grader outputs failed to parse. Read SCO002, SCO004 and DEN003 |
 
-```console
-git clone https://github.com/repowazdogz-droid/inspect-audit
-cd inspect-audit
-pipx install .
-inspect-audit examples/broken.eval
+From this repository in a Python 3.11+ environment, install the package and run the examples separately.
+
+```sh
+python -m pip install -e ".[dev]"
 inspect-audit examples/clean.eval
+inspect-audit examples/broken.eval
 ```
 
-In `broken.eval` the model-graded scorer graded none of its two samples: both
-grader outputs failed to parse and were recorded as NaN scores. The first command
-reports `VERDICT: FAIL` (SCO002, SCO004 and DEN003 fire) and exits `2`. The
-second reports `VERDICT: PASS` and exits `0`.
+The second command intentionally returns a nonzero exit status. To compare two runs sample by sample, see [inspect-replay](https://github.com/warrensmith-omega/inspect-replay).
+
+Warren Smith directs this AI-assisted work. Agents contributed code, tests and drafting. The examples are authored controls. No third-party validation is implied.
 
 ## What this does not show
 
@@ -58,11 +59,7 @@ never modifies the log it reads.
 
 ## Install
 
-Not yet published to PyPI. Install from GitHub:
-
-```bash
-pip install git+https://github.com/repowazdogz-droid/inspect-audit
-```
+Use the source checkout and installation command above to include the examples. The package alone does not include the checkout’s test files.
 
 ## Use
 
@@ -138,7 +135,7 @@ prints at the top and the bottom. See
 
 ```bash
 pip install -e ".[dev]"
-python examples/build_examples.py   # regenerate example logs
+
 python fixtures/build_fixtures.py   # regenerate the test fixture corpus
 pytest                              # tests
 ruff check .                        # lint
@@ -147,5 +144,5 @@ mypy src                            # type-check
 
 The suite has 58 tests (`pytest --collect-only -q` collects 58).
 
-Maintainer: [@repowazdogz-droid](https://github.com/repowazdogz-droid). See
+Maintainer — Warren Smith. See
 [CONTRIBUTING.md](CONTRIBUTING.md). Licensed MIT.

@@ -1,6 +1,6 @@
 """Generate the fixture corpus.
 
-Builds one genuinely clean Inspect log with mock models, then derives one
+Reads the bundled two-sample clean Inspect log, then derives one
 precise-defect variant per fixture by mutating a freshly-read copy and writing
 it to fixtures/corpus/. Fixtures are real .eval files produced by inspect_ai's
 own writer, so they exercise the real schema.
@@ -16,13 +16,9 @@ import os
 import shutil
 import warnings
 
-from inspect_ai import Task
-from inspect_ai import eval as inspect_eval
 from inspect_ai._util.error import EvalError
-from inspect_ai.dataset import Sample
 from inspect_ai.log import read_eval_log, write_eval_log
-from inspect_ai.model import GenerateConfig, ModelOutput, get_model
-from inspect_ai.scorer import match
+from inspect_ai.model import GenerateConfig
 from inspect_ai.scorer._metric import Score
 
 warnings.filterwarnings("ignore")
@@ -31,36 +27,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CORPUS = os.path.join(HERE, "corpus")
 
 
-def _clean_model():
-    # deterministic mock: each sample's completion equals its target
-    outputs = [
-        ModelOutput.from_content("mockllm/model", "4"),
-        ModelOutput.from_content("mockllm/model", "Paris"),
-        ModelOutput.from_content("mockllm/model", "7"),
-    ]
-    return get_model(
-        "mockllm/model",
-        custom_outputs=outputs,
-        config=GenerateConfig(temperature=0.0, seed=42),
-    )
-
-
 def build_clean(path: str) -> str:
-    task = Task(
-        dataset=[
-            Sample(input="2+2?", target="4"),
-            Sample(input="capital of France?", target="Paris"),
-            Sample(input="3+4?", target="7"),
-        ],
-        scorer=match(),
-    )
-    tmp = os.path.join(HERE, "_tmp_clean")
-    if os.path.isdir(tmp):
-        shutil.rmtree(tmp)
-    logs = inspect_eval(task, model=_clean_model(), display="none", log_dir=tmp)
-    src = logs[0].location
+    """Use the archived clean log without invoking a provider or tokeniser."""
+    src = os.path.join(HERE, "..", "examples", "clean.eval")
+    log = read_eval_log(src)
+    if log.status != "success" or not log.results or len(log.samples or []) != 2:
+        raise ValueError("two successful example samples required")
     shutil.copyfile(src, path)
-    shutil.rmtree(tmp)
     return path
 
 

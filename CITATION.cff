@@ -8,11 +8,9 @@ type: software
 authors:
   - family-names: Smith
     given-names: Warren
-repository-code: "https://github.com/repowazdogz-droid/inspect-audit"
-url: "https://github.com/repowazdogz-droid/inspect-audit"
+repository-code: "https://github.com/warrensmith-omega/inspect-audit"
+url: "https://github.com/warrensmith-omega/inspect-audit"
 license: MIT
-version: "0.1.0"
-date-released: "2026-07-13"
 keywords:
   - inspect-ai
   - ai-evaluation

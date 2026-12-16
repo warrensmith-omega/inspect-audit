@@ -31,8 +31,8 @@ dev = ["pytest>=7", "ruff>=0.6", "mypy>=1.8"]
 inspect-audit = "inspect_audit.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/repowazdogz-droid/inspect-audit"
-Issues = "https://github.com/repowazdogz-droid/inspect-audit/issues"
+Homepage = "https://github.com/warrensmith-omega/inspect-audit"
+Issues = "https://github.com/warrensmith-omega/inspect-audit/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/inspect_audit"]
