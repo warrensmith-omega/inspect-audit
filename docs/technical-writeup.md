@@ -67,7 +67,7 @@ Judge metadata for model-graded scorers lives in the scorer's `params`
 - **RUN004** recorded sample count disagrees with `results.total_samples`.
 - **RUN006** the run (or a sample) is explicitly flagged invalidated.
 
-## Family 5 — Provider / regime (REG001–REG003, XRN001–XRN003)
+## Family 5 — Provider / regime (REG001–REG003, XRN001–XRN004)
 
 Motivated by [inspect_ai#4295](https://github.com/UKGovernmentBEIS/inspect_ai/issues/4295):
 an unset `reasoning_effort` yields a provider-default regime, so two models are
@@ -81,6 +81,9 @@ companion is the right home for it.
 - **REG003** no generation settings recorded at all — pure provider defaults.
 - **XRN001–XRN003** (require >= 2 logs) judge model, generation settings, and
   field-presence divergence across runs being compared.
+- **XRN004** (requires >= 2 logs, with events) a score that a retry carried from
+  one log to another while the two record different scorers or options for it
+  ([inspect_ai#7462](https://github.com/UKGovernmentBEIS/inspect_ai/issues/7462)).
 
 ## Checks considered and cut
 

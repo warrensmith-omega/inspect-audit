@@ -45,7 +45,8 @@ to look. It cannot tell you an evaluation is right. Full statement:
   in model output"`); a future Inspect release could change it.
 - **Not every check has a mutation test.** The mutation matrix in
   `tests/test_mutation.py` (a fixture carrying the defect, and the clean log)
-  covers 10 of the 24 checks.
+  covers 10 of the 25 checks; `RUN003` on `.eval` logs and `XRN004` have their own
+  tests in `tests/test_duplicates.py` and `tests/test_reuse.py`.
 
 ## What it does
 
@@ -118,6 +119,7 @@ fails if this list and the code diverge). Motivation for each is in
 | `XRN001` | Consistent judge model across runs | WARN | Flags different judge models across compared runs (requires >= 2 logs). |
 | `XRN002` | Comparable generation settings across runs | WARN | Flags divergent generation settings across compared runs (requires >= 2 logs). |
 | `XRN003` | Generation fields set symmetrically across runs | WARN | Flags a generation field set in some runs but defaulted in others (requires >= 2 logs). |
+| `XRN004` | Reused scores match the recorded scorer | WARN | Flags a score carried between logs by a retry whose logs record different scorers or scorer options under that name (inspect_ai#7462; requires >= 2 logs). |
 <!-- /CATALOG -->
 
 Two checks were considered and deliberately cut; they are documented in the

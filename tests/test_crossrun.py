@@ -6,7 +6,7 @@ from inspect_audit.audit import audit_paths
 
 def test_crossrun_not_checked_single_log():
     report = audit_paths([fx("clean.eval")])
-    for cid in ("XRN001", "XRN002", "XRN003"):
+    for cid in ("XRN001", "XRN002", "XRN003", "XRN004"):
         assert status_of(report, cid) == "NOT_CHECKED"
 
 
