@@ -71,6 +71,8 @@ def check_duplicate_ids(t: Target) -> CheckResult:
     cid, title = idtitle("RUN003")
     if not t.samples_available:
         return CheckResult.not_checked(cid, title, "per-sample records not available")
+    if t.stored_samples:
+        return CheckResult.from_findings(cid, title, _repeats_counted_in_total(t, cid))
     seen: dict[tuple, int] = {}
     findings: list[Finding] = []
     for idx, s in enumerate(t.log.samples):
@@ -90,6 +92,41 @@ def check_duplicate_ids(t: Target) -> CheckResult:
         else:
             seen[key] = idx
     return CheckResult.from_findings(cid, title, findings)
+
+
+def _repeats_counted_in_total(t: Target, cid: str) -> list[Finding]:
+    """Samples stored more than once in an .eval archive, if the total counts them.
+
+    inspect_ai stores a second record when a re-run replaces a sample, which is
+    harmless while the total covers distinct samples. This uses the stored records
+    because inspect_ai versions differ in whether they read back one or both.
+    """
+    repeated = sorted(name for name, n in t.stored_samples.items() if n > 1)
+    total = getattr(getattr(t.log, "results", None), "total_samples", None)
+    if not repeated or total is None:
+        return []
+    stored, distinct = sum(t.stored_samples.values()), len(t.stored_samples)
+    # Planned samples that never ran also raise the total above the distinct
+    # records, so compare with the plan as well as with what was stored.
+    planned = len(set(t.log.eval.dataset.sample_ids or [])) * (t.log.eval.config.epochs or 1)
+    expected = max(distinct, planned)
+    if total <= expected:
+        return []
+    return [Finding(
+        cid, Status.FAIL, repeated[0],
+        why_it_matters=(
+            f"{len(repeated)} sample(s) are stored more than once, and "
+            f"results.total_samples={total} exceeds the {expected} distinct samples. "
+            "Duplicated samples double-count in the denominator and corrupt "
+            "aggregate metrics."
+        ),
+        remediation="Deduplicate the dataset/run; ensure sample ids are unique per epoch.",
+        aggregate_may_be_invalid=True,
+        detail=(
+            f"repeated={repeated[:10]} stored={stored} distinct={distinct} "
+            f"expected={expected} total_samples={total}"
+        ),
+    )]
 
 
 @registered("RUN004")

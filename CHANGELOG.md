@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- `XRN004`: flags scores carried between logs by a retry when the logs record
+  different scorers or scorer options for them (inspect_ai#7462). Needs both logs
+  and logged events; it cannot see a judge model that changed behind the same name.
+
+### Fixed
+- `RUN003` no longer misses duplicates that recent inspect_ai versions drop while
+  reading a log, and no longer flags a sample stored twice because a re-run replaced
+  it. In `.eval` logs it fires only when the run's total counts the repeat.
+
 ## [0.1.0] — 2026-07-13
 
 First release.
